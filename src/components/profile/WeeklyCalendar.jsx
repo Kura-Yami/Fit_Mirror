@@ -6,6 +6,12 @@ import { DAYS, DAY_FULL } from '@/lib/scheduleUtils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { entities } from '@/api/entities';
 import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/lib/AuthContext';
+import { downloadWorkout, hasWorkoutDownload } from '@/lib/workoutDownloads';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useToast } from '@/components/ui/use-toast';
+import { Link } from 'react-router-dom';
 
 // Calendar display order — Sun first, matching the screenshot
 const CALENDAR_ORDER = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
@@ -342,15 +348,45 @@ function DayColumn({ dayKey, workouts, onAdd, onRemove, savedWorkouts }) {
 
 // ── Root export ───────────────────────────────────────────────────────────────
 export default function WeeklyCalendar({ schedule, onScheduleChange }) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [downloadPrompt, setDownloadPrompt] = useState(null);
+  const [downloading, setDownloading] = useState(false);
   const { data: savedWorkouts = [] } = useQuery({
     queryKey: ['saved-workouts'],
     queryFn: () => entities.SavedWorkout.list('-created_date', 20),
   });
 
-  const handleAdd = (dayKey, workout) => {
+  const handleAdd = async (dayKey, workout) => {
     const existing = schedule[dayKey] || [];
     if (existing.some(e => e.workout_id === workout.workout_id)) return;
     onScheduleChange({ ...schedule, [dayKey]: [...existing, workout] });
+
+    if (!user?.id) return;
+    try {
+      if (await hasWorkoutDownload(user.id, workout.workout_id)) return;
+      const [publishedWorkout] = await entities.Workout.filter({ id: workout.workout_id });
+      if (publishedWorkout?.video_url) setDownloadPrompt(publishedWorkout);
+    } catch {
+      toast({ title: 'Workout added', description: 'Offline downloads are unavailable right now.' });
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!user?.id || !downloadPrompt || downloading) return;
+    setDownloading(true);
+    try {
+      await downloadWorkout(user.id, downloadPrompt);
+      setDownloadPrompt(null);
+      toast({
+        title: 'Workout downloaded',
+        action: <Button asChild size="sm" variant="outline"><Link to="/profile?tab=downloads">Open downloads</Link></Button>,
+      });
+    } catch (error) {
+      toast({ title: 'Could not download video', description: error.message, variant: 'destructive' });
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const handleRemove = (dayKey, workoutId) => {
@@ -362,6 +398,18 @@ export default function WeeklyCalendar({ schedule, onScheduleChange }) {
 
   return (
     <div>
+      <Dialog open={!!downloadPrompt} onOpenChange={open => { if (!open && !downloading) setDownloadPrompt(null); }}>
+        <DialogContent onInteractOutside={event => { if (downloading) event.preventDefault(); }}>
+          <DialogHeader>
+            <DialogTitle>Download for offline viewing?</DialogTitle>
+            <DialogDescription>Save {downloadPrompt?.title} in Fit Mirror on this device. Offline viewing earns no FIT.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" disabled={downloading} onClick={() => setDownloadPrompt(null)}>Skip</Button>
+            <Button disabled={downloading} onClick={handleDownload}>{downloading ? 'Downloading…' : 'Download video'}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {/* ── Weekly calendar grid ── */}
       <WeekOverview
         schedule={schedule}

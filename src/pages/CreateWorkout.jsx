@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/components/ui/use-toast';
 import { PASS_THRESHOLD_DEFAULT } from '@/lib/poseScoring';
 
@@ -30,6 +31,7 @@ export default function CreateWorkout() {
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [videoFile, setVideoFile] = useState(null);
+  const [allowVideoExport, setAllowVideoExport] = useState(false);
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -49,28 +51,34 @@ export default function CreateWorkout() {
     }
     setIsSubmitting(true);
 
-    let video_url = '';
-    if (videoFile) {
-      const ext = videoFile.name.split('.').pop();
-      const path = `videos/${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from('workout-videos').upload(path, videoFile);
-      if (!error) {
+    try {
+      let video_url = '';
+      if (videoFile) {
+        const ext = videoFile.name.split('.').pop();
+        const path = `videos/${crypto.randomUUID()}.${ext}`;
+        const { error } = await supabase.storage.from('workout-videos').upload(path, videoFile);
+        if (error) throw error;
         const { data: { publicUrl } } = supabase.storage.from('workout-videos').getPublicUrl(path);
         video_url = publicUrl;
       }
+
+      await entities.Workout.create({
+        ...form,
+        video_url,
+        ...(videoFile && allowVideoExport ? { allow_video_export: true } : {}),
+        creator_name: user?.user_metadata?.full_name || user?.email || 'Anonymous',
+        created_by: user?.id,
+        likes: 0, saves: 0, attempts_count: 0,
+        is_pro: false, is_verified_coach: false,
+      });
+
+      toast({ title: 'Workout created!', description: 'Your workout is now live on the feed.' });
+      navigate('/');
+    } catch (error) {
+      toast({ title: 'Could not publish workout', description: error.message, variant: 'destructive' });
+    } finally {
+      setIsSubmitting(false);
     }
-
-    await entities.Workout.create({
-      ...form,
-      video_url,
-      creator_name: user?.user_metadata?.full_name || user?.email || 'Anonymous',
-      created_by: user?.id,
-      likes: 0, saves: 0, attempts_count: 0,
-      is_pro: false, is_verified_coach: false,
-    });
-
-    toast({ title: 'Workout created!', description: 'Your workout is now live on the feed.' });
-    navigate('/');
   };
 
   return (
@@ -185,7 +193,10 @@ export default function CreateWorkout() {
                   <p className="text-sm font-medium truncate">{videoFile.name}</p>
                   <p className="text-xs text-muted-foreground">{(videoFile.size / 1024 / 1024).toFixed(1)} MB</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setVideoFile(null)}>
+                <Button variant="ghost" size="icon" onClick={() => {
+                  setVideoFile(null);
+                  setAllowVideoExport(false);
+                }}>
                   <X className="w-4 h-4" />
                 </Button>
               </div>
@@ -200,6 +211,24 @@ export default function CreateWorkout() {
               </label>
             )}
           </div>
+
+          {videoFile && (
+            <div className="flex items-start gap-3 rounded-xl border border-border p-4">
+              <Checkbox
+                id="allow-video-export"
+                className="mt-0.5"
+                checked={allowVideoExport}
+                onCheckedChange={checked => setAllowVideoExport(checked === true)}
+                aria-describedby="video-export-description"
+              />
+              <div className="space-y-1">
+                <Label htmlFor="allow-video-export">Allow viewers to save a video file</Label>
+                <p id="video-export-description" className="text-xs text-muted-foreground">
+                  Viewers can keep exported copies after you remove the workout. They can watch offline inside Fit Mirror either way.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Tips */}
           <div className="bg-card rounded-2xl border border-border p-5">

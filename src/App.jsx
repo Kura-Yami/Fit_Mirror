@@ -11,6 +11,7 @@ import AppLayout from '@/components/navigation/AppLayout';
 import Feed from '@/pages/Feed';
 import WorkoutDetail from '@/pages/WorkoutDetail';
 import TryWorkout from '@/pages/TryWorkout';
+import PushUpPractice from '@/pages/PushUpPractice';
 import AttemptResult from '@/pages/AttemptResult';
 import Profile from '@/pages/Profile';
 import CreateWorkout from '@/pages/CreateWorkout';
@@ -21,7 +22,7 @@ import Settings from '@/pages/Settings';
 import Login from '@/pages/Login';
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isAuthenticated } = useAuth();
+  const { isLoadingAuth, isAuthenticated, user } = useAuth();
 
   // Preload pose models in the background so both attempt modes start faster.
   useEffect(() => {
@@ -44,6 +45,7 @@ const AuthenticatedApp = () => {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Feed />} />
         <Route path="/workout/:id" element={<WorkoutDetail />} />
+        <Route path="/try/push-up-practice" element={isAuthenticated ? <PushUpPractice key={user?.id} userId={user?.id} /> : <Navigate to="/login" replace />} />
         <Route path="/try/:id" element={isAuthenticated ? <TryWorkout /> : <Navigate to="/login" replace />} />
         <Route path="/result/:id" element={isAuthenticated ? <AttemptResult /> : <Navigate to="/login" replace />} />
         <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" replace />} />

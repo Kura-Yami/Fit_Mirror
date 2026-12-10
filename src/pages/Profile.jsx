@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { entities } from '@/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import { useQuery } from '@tanstack/react-query';
-import { Wallet, Trophy, Upload, Flame, CalendarDays, Bookmark, ChevronRight, Coins } from 'lucide-react';
+import { Wallet, Trophy, Upload, Flame, CalendarDays, Bookmark, ChevronRight, Coins, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import RankBadge from '@/components/shared/RankBadge';
@@ -10,7 +10,8 @@ import { getNextRank, getProgressToNextRank } from '@/lib/ranking';
 import { buildEmptySchedule } from '@/lib/scheduleUtils';
 import WeeklyCalendar from '@/components/profile/WeeklyCalendar';
 import SavedWorkoutsPanel from '@/components/profile/SavedWorkoutsPanel';
-import { Link } from 'react-router-dom';
+import WorkoutDownloads from '@/components/profile/WorkoutDownloads';
+import { Link, useSearchParams } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useWallet } from '@/lib/WalletContext';
 import WalletButton from '@/components/wallet/WalletButton';
@@ -19,13 +20,15 @@ import TransactionFeed from '@/components/wallet/TransactionFeed';
 const TABS = [
   { key: 'schedule', label: 'Schedule', icon: CalendarDays },
   { key: 'saved', label: 'Saved', icon: Bookmark },
+  { key: 'downloads', label: 'Downloads', icon: Download },
   { key: 'stats', label: 'Stats', icon: Trophy },
   { key: 'wallet', label: 'Wallet', icon: Coins },
 ];
 
 export default function Profile() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('schedule');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = TABS.find(tab => tab.key === searchParams.get('tab'))?.key || 'schedule';
   const [schedule, setSchedule] = useState(buildEmptySchedule());
 
   useEffect(() => {
@@ -154,11 +157,11 @@ export default function Profile() {
         {/* Right panel — tabs */}
         <div className="flex-1 min-w-0">
           {/* Tab bar */}
-          <div className="flex gap-2 mb-6 border-b border-border pb-4">
+          <div className="flex flex-wrap gap-2 mb-6 border-b border-border pb-4">
             {TABS.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
-                onClick={() => setActiveTab(key)}
+                onClick={() => setSearchParams(key === 'schedule' ? {} : { tab: key }, { replace: true })}
                 className={cn(
                   'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all',
                   activeTab === key
@@ -182,6 +185,8 @@ export default function Profile() {
           )}
 
           {activeTab === 'saved' && <SavedWorkoutsPanel />}
+
+          {activeTab === 'downloads' && user?.id && <WorkoutDownloads key={user.id} userId={user.id} />}
 
           {activeTab === 'wallet' && (
             <div className="space-y-5">

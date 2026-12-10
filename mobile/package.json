@@ -1,0 +1,30 @@
+{
+  "name": "fit-mirror-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "postinstall": "node configure-pose-camera.cjs",
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "2.104.1",
+    "expo": "56.0.24",
+    "expo-constants": "56.0.27",
+    "expo-file-system": "56.0.11",
+    "expo-font": "56.0.7",
+    "expo-image-picker": "56.0.25",
+    "expo-sharing": "56.0.27",
+    "expo-speech": "~56.0.3",
+    "expo-video": "56.1.4",
+    "react": "19.2.3",
+    "react-native": "0.85.3",
+    "react-native-pose-detection": "0.2.2",
+    "react-native-safe-area-context": "5.7.0",
+    "react-native-url-polyfill": "2.0.0"
+  }
+}

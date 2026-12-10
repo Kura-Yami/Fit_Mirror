@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Fit Mirror",
+    "slug": "fit-mirror-practice",
+    "version": "1.0.0",
+    "orientation": "default",
+    "scheme": "fitmirrorpractice",
+    "userInterfaceStyle": "dark",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "com.fitmirror.practice",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.fitmirror.practice",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "plugins": [
+      ["react-native-pose-detection", {
+        "model": "lite",
+        "cameraPermissionText": "Fit Mirror uses your camera to track your push-up reps on this device."
+      }],
+      ["expo-image-picker", {
+        "photosPermission": "Fit Mirror lets you select a workout video from your library.",
+        "microphonePermission": false
+      }]
+    ]
+  }
+}

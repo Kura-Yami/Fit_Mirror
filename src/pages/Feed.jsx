@@ -8,6 +8,9 @@ import WorkoutCard from '@/components/shared/WorkoutCard';
 import CategoryFilter from '@/components/shared/CategoryFilter';
 import { Skeleton } from '@/components/ui/skeleton';
 import { seedWorkoutsIfEmpty } from '@/lib/seedData';
+import { Link } from 'react-router-dom';
+import { Camera } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function Feed() {
   const [category, setCategory] = useState('all');
@@ -78,7 +81,16 @@ export default function Feed() {
         <CategoryFilter selected={category} onSelect={setCategory} />
       </div>
 
-      <div className="px-8 py-6">
+      <div className="px-4 py-6 sm:px-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4">
+          <div>
+            <h2 className="font-space font-semibold">Push-up practice</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Try 10 reps with live camera feedback.</p>
+          </div>
+          <Button asChild className="gap-2">
+            <Link to={user ? '/try/push-up-practice' : '/login'}><Camera className="size-4" /> Try push-ups</Link>
+          </Button>
+        </div>
         {isLoading ? (
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (

@@ -57,6 +57,11 @@
       "type": "string",
       "description": "URL to the workout video"
     },
+    "allow_video_export": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the creator allows viewers to save a copy outside Fit Mirror"
+    },
     "thumbnail_url": {
       "type": "string",
       "description": "Thumbnail image URL"
