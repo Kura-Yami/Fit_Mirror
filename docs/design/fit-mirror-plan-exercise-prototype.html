@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit Mirror · Plan and exercise concept</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0b12;--panel:#191520;--edge:#372c45;--text:#f7f2fc;--muted:#bcb0cb;--violet:#ce65ff;--action:#851ce1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#261037,transparent 50%),#100d17;color:var(--text);font:15px/1.5 system-ui,sans-serif}main{max-width:1030px;margin:auto;padding:32px 24px 44px}.mast{display:flex;align-items:center;gap:12px;color:var(--violet);font-weight:800;letter-spacing:2px;font-size:12px}.mast img{width:40px;border-radius:10px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;margin:8px 0 0}p{margin:0;color:var(--muted)}.intro{margin-bottom:26px}.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.label{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:1.4px;color:var(--violet);text-transform:uppercase}
+.phone{background:var(--bg);border:1px solid var(--edge);border-radius:26px;overflow:hidden}.screen{padding:21px;min-height:621px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.start{justify-content:flex-start}.eyebrow{font-size:11px;font-weight:800;color:var(--violet);text-transform:uppercase;letter-spacing:1.1px}h2,h3{line-height:1.15;margin:0}h2{font-size:32px;letter-spacing:-.04em}h3{font-size:18px}.small{font-size:13px}.section{margin-top:19px}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:17px;padding:13px}
+button,summary{font:inherit;color:inherit;cursor:pointer}button{border:1px solid var(--edge);border-radius:11px;background:#21182c;min-height:42px;padding:7px 12px;font-weight:650}button:hover,summary:hover{border-color:var(--violet);background:#2d1a3c}button:focus-visible,summary:focus-visible,video:focus-visible{outline:2px solid #e295ff;outline-offset:2px}.primary{background:var(--action);border-color:#b749fc;color:white}.primary:hover{background:#a22bed}.icon{min-width:42px;padding:4px 8px;font-size:19px}.block{width:100%;min-height:50px;font-size:16px}.segment{display:flex;gap:4px;background:#15111d;border:1px solid var(--edge);border-radius:13px;padding:3px}.segment button{flex:1;border:0;background:transparent;min-height:35px;color:var(--muted)}.segment [aria-pressed=true]{background:#361450;color:#f2d4ff}.month{margin-bottom:8px}.month strong{font-size:16px}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.weekday{font-size:11px;color:var(--muted);padding:3px 0}.day{border:1px solid transparent;background:none;display:flex;align-items:center;justify-content:center;position:relative;min-height:36px;padding:1px 0 7px;font-size:13px}.day[aria-pressed=true]{background:#491769;border-color:var(--violet)}.day[data-count]::after{content:'';position:absolute;bottom:4px;width:4px;height:4px;background:#df8dff;border-radius:50%}
+.list{display:grid;gap:7px;margin-top:10px}.workout{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:var(--panel);padding:9px 10px}.tile{display:grid;place-items:center;border-radius:10px;width:39px;height:39px;background:#321744;color:#e095ff;flex:none;font-size:12px}.info{flex:1;min-width:0;line-height:1.25}.info small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.status{font-size:11px;color:#e292ff}.done{color:#87e6ba}.daygroup{margin:16px 0 5px;color:var(--muted);font-size:13px}.empty{padding:13px;border:1px dashed var(--edge);border-radius:12px}
+.nav{display:flex;justify-content:space-around;background:#17111e;border-top:1px solid var(--edge);padding:9px 8px;color:var(--muted);font-size:12px}.nav button{padding:0 6px;border:0;background:none;font-size:12px;min-height:26px}.nav .active{color:var(--violet);font-weight:800}.nav span{padding:4px 0}.exercise-hero{margin:15px 0}.video{margin:0;padding:0;overflow:hidden;border-color:#663286}.video video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#100c18}.video figcaption{padding:11px 13px}.actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:9px}.text-action{background:none;border-color:var(--edge)}details{border-top:1px solid var(--edge);margin-top:16px;padding-top:7px}summary{padding:7px 0;font-weight:650}.cue-list{margin:4px 0 8px;padding-left:20px;color:var(--muted)}dialog{border:1px solid var(--edge);border-radius:19px;background:var(--panel);color:var(--text);padding:17px;width:min(410px,calc(100% - 36px))}dialog::backdrop{background:#050208b9}dialog .list button{text-align:left}.message{min-height:22px;margin-top:8px;font-size:13px;color:var(--violet)}.exercise-screen{display:flex;flex-direction:column}.notice{margin-top:4px}
+@media(max-width:750px){main{padding:22px 14px}.board{grid-template-columns:1fr;gap:22px}.screen{min-height:0}}@media(max-width:380px){.screen{padding:15px}.workout{gap:7px}.status{font-size:10px}}
+</style>
+<main>
+  <div class="mast"><img alt="" src="../../mobile/assets/icon.png">FIT MIRROR</div>
+  <h1>Plan &amp; exercise</h1>
+  <p class="intro">Interactive design concept with sample workouts.</p>
+  <div class="board">
+    <section id="plan">
+      <p class="label">Plan screen</p>
+      <div class="phone">
+        <div class="screen">
+          <header class="row"><h2>Your plan</h2><button id="add" class="primary">+ Add workout</button></header>
+          <div class="section segment" aria-label="Plan view"><button id="calendar-mode" aria-pressed="true">Calendar</button><button id="agenda-mode" aria-pressed="false">All workouts</button></div>
+          <div class="section panel" id="calendar-panel">
+            <div class="row month"><button class="icon" id="previous" aria-label="Previous month">‹</button><strong id="month"></strong><button class="icon" id="next" aria-label="Next month">›</button></div>
+            <div id="days" class="grid" aria-label="Calendar dates"></div>
+          </div>
+          <div class="section"><div class="row"><h3 id="list-title"></h3><span class="small" id="list-count"></span></div><div id="workouts" class="list"></div></div>
+        </div>
+        <nav class="nav" aria-label="Plan navigation"><span>Home</span><button data-screen="exercise">Exercise</button><button class="active" data-screen="plan">Plan</button><span>Activity</span><span>Profile</span></nav>
+      </div>
+    </section>
+    <section id="exercise">
+      <p class="label">Exercise detail</p>
+      <div class="phone">
+        <div class="screen exercise-screen">
+          <header class="row"><button class="text-action" data-screen="plan">‹ Plan</button><button class="icon text-action" id="more" aria-label="More workout actions">⋯</button></header>
+          <div class="exercise-hero"><h2 id="exercise-title">Push-up practice</h2><p id="exercise-meta">Strength · Beginner · 3 sets × 10 reps</p></div>
+          <figure class="panel video" id="demo">
+            <video controls playsinline preload="none" poster="../../mobile/assets/push-up-preview.jpg" src="../../mobile/assets/push-up-preview.mp4" aria-label="10-second push-up form demonstration"></video>
+            <figcaption class="row"><strong>Watch the demo</strong><span class="eyebrow">0:10</span></figcaption>
+          </figure>
+          <div class="section">
+            <button class="primary block" id="practice">Start camera practice</button>
+            <div class="actions"><button class="text-action" id="schedule">Add to plan</button><button class="text-action" id="save" aria-pressed="false">Save</button></div>
+          </div>
+          <details id="form"><summary>Form tips</summary><ol class="cue-list"><li>Start with your hands under your shoulders.</li><li>Keep your body straight as you lower your chest.</li><li>Press back up in one smooth motion.</li></ol><p class="small">For camera feedback, set your phone low and side-on.</p></details>
+          <p class="message" id="exercise-status" role="status"></p>
+        </div>
+        <nav class="nav" aria-label="Exercise navigation"><span>Home</span><button class="active" data-screen="exercise">Exercise</button><button data-screen="plan">Plan</button><span>Activity</span><span>Profile</span></nav>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="sheet"><div class="row"><h3 id="sheet-title"></h3><form method="dialog"><button class="icon" aria-label="Close dialog">×</button></form></div><div class="list" id="sheet-actions"></div></dialog>
+<script>
+const get = id => document.getElementById(id);
+const catalog = {
+  push: { title:'Push-up practice', meta:'Strength · Beginner · 3 sets × 10 reps', mark:'STR' },
+  march: { title:'Marching in place', meta:'Endurance · 60-second test', mark:'END' },
+  circles: { title:'Shoulder circles', meta:'Mobility · 30-second test', mark:'MOB' }
+};
+const scheduled = new Map([
+  ['2026-12-07',[['push',true]]], ['2026-12-09',[['circles',true]]],
+  ['2026-12-11',[['push',false],['circles',false]]],
+  ['2026-12-13',[['march',false]]], ['2026-12-16',[['push',false]]],
+  ['2026-12-18',[['march',false],['circles',false]]],
+]);
+const keyFor = date => [date.getFullYear(), date.getMonth()+1, date.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+const fromKey = value => new Date(value+'T12:00:00');
+const dateLabel = date => date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+let month = new Date(2026,11,1);
+let selected = '2026-12-11';
+let mode = 'calendar';
+let workout = 'push';
+const saved = new Set();
+function go(screen) { get(screen).scrollIntoView({behavior:'smooth',block:'start'}); }
+function renderPlan(){
+  const showCalendar = mode === 'calendar';
+  get('calendar-mode').setAttribute('aria-pressed',showCalendar);
+  get('agenda-mode').setAttribute('aria-pressed',!showCalendar);
+  get('calendar-panel').hidden = !showCalendar;
+  get('month').textContent = month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const year = month.getFullYear(), index = month.getMonth();
+  const length = new Date(year,index+1,0).getDate();
+  let calendar = ['S','M','T','W','T','F','S'].map(day=>'<span class="weekday">'+day+'</span>').join('');
+  calendar += '<span></span>'.repeat(month.getDay());
+  for(let day=1;day<=length;day++){
+    const date = new Date(year,index,day), key = keyFor(date), count = scheduled.get(key)?.length || 0;
+    calendar += '<button class="day" data-day="'+key+'" aria-pressed="'+(key===selected)+'" aria-label="'+dateLabel(date)+(count?', '+count+' workouts':'')+'" '+(count?'data-count="'+count+'"':'')+'>'+day+'</button>';
+  }
+  get('days').innerHTML = calendar;
+  const visibleEntries = showCalendar ? [[selected, scheduled.get(selected) || []]] :
+    [...scheduled].sort(([a],[b])=>a.localeCompare(b));
+  const count = visibleEntries.reduce((total,[,items])=>total+items.length,0);
+  get('list-title').textContent = showCalendar ? dateLabel(fromKey(selected)) : 'Scheduled workouts';
+  get('list-count').textContent = count+' '+(count===1?'workout':'workouts');
+  get('workouts').innerHTML = count ? visibleEntries.map(([key,items])=>(showCalendar?'':'<h4 class="daygroup">'+dateLabel(fromKey(key))+'</h4>')+
+    items.map(([id,done])=>'<button class="workout" data-workout="'+id+'"><span class="tile" aria-hidden="true">'+catalog[id].mark+'</span><span class="info">'+catalog[id].title+'<small>'+catalog[id].meta+'</small></span><span class="status '+(done?'done':'')+'">'+(done?'✓ Done':'Planned')+'</span><span aria-hidden="true">›</span></button>').join('')).join('') :
+    '<p class="empty">'+(showCalendar?'No workouts scheduled for this day.':'No workouts scheduled yet.')+'</p>';
+}
+function renderExercise(){
+  const pushUp = workout === 'push';
+  get('exercise-title').textContent = catalog[workout].title;
+  get('exercise-meta').textContent = catalog[workout].meta;
+  get('demo').hidden = !pushUp;
+  get('form').hidden = !pushUp;
+  get('practice').textContent = pushUp ? 'Start camera practice' : 'Start timed test';
+  get('save').setAttribute('aria-pressed',saved.has(workout));
+  get('save').textContent = saved.has(workout) ? 'Saved' : 'Save';
+  if(!pushUp) get('demo').querySelector('video').pause();
+}
+function openSheet(title, choices){
+  get('sheet-title').textContent=title;
+  const actions=get('sheet-actions');
+  actions.replaceChildren(...choices.map(([label,action])=>{
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.onclick=()=>{get('sheet').close();action();};
+    return button;
+  }));
+  get('sheet').showModal();
+}
+function addWorkout(id){
+  const items=scheduled.get(selected)||[];
+  if(!items.some(([existing])=>existing===id)) scheduled.set(selected,[...items,[id,false]]);
+  renderPlan();
+  get('exercise-status').textContent=catalog[id].title+' is on your plan for '+dateLabel(fromKey(selected))+'.';
+  go('plan');
+}
+function changeMonth(offset){
+  month=new Date(month.getFullYear(),month.getMonth()+offset,1);
+  selected=keyFor(month);
+  renderPlan();
+}
+get('previous').onclick=()=>changeMonth(-1);
+get('next').onclick=()=>changeMonth(1);
+get('calendar-mode').onclick=()=>{mode='calendar';renderPlan();};
+get('agenda-mode').onclick=()=>{mode='agenda';renderPlan();};
+get('days').onclick=event=>{const day=event.target.closest('[data-day]');if(day){selected=day.dataset.day;renderPlan();get('days').querySelector('[aria-pressed="true"]').focus();}};
+get('workouts').onclick=event=>{const card=event.target.closest('[data-workout]');if(card){workout=card.dataset.workout;get('exercise-status').textContent='';renderExercise();go('exercise');}};
+get('add').onclick=()=>openSheet('Add to '+dateLabel(fromKey(selected)),Object.entries(catalog).map(([id,item])=>[item.title,()=>addWorkout(id)]));
+get('schedule').onclick=()=>openSheet('Add to your plan',[[dateLabel(fromKey(selected)),()=>addWorkout(workout)],['Choose a different date',()=>{mode='calendar';renderPlan();go('plan');}]]);
+get('save').onclick=()=>{if(saved.has(workout)) saved.delete(workout);else saved.add(workout);renderExercise();};
+get('practice').onclick=()=>{get('exercise-status').textContent='This opens the practice screen in the app.';};
+get('more').onclick=()=>openSheet('More actions',[
+  ['Like workout',()=>{get('exercise-status').textContent='Liked in this preview.';}],
+  ['Simulate a completed workout',()=>{get('exercise-status').textContent='This opens a sample workout result in the app.';}],
+]);
+document.querySelectorAll('[data-screen]').forEach(button=>button.onclick=()=>go(button.dataset.screen));
+renderPlan();
+renderExercise();
+</script>
+</html>

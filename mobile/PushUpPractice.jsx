@@ -7,9 +7,10 @@ import * as Speech from 'expo-speech';
 import { createPushUpState, isPushUpStartingPose, PUSH_UP_TARGET, trackPushUp } from '../src/lib/pushUpReps';
 import { PUSH_UP_SETS } from './flow.mjs';
 import { framingCue, updateStartCountdown } from './pushUpFraming.mjs';
+import { colors } from './ui';
 
 const DATA = { mode: 'throttled', throttleMs: 85 };
-const OVERLAY = { color: '#51E5BB', lineWidth: 2, pointRadius: 3 };
+const OVERLAY = { color: colors.primary, lineWidth: 2, pointRadius: 3 };
 
 export function localPracticeDay() {
   const now = new Date();
@@ -369,7 +370,7 @@ export default function PushUpPractice({ onBack, onComplete, onReview, storageKe
             ) : null}
             {!practice.ready && (
               <View pointerEvents="none" style={styles.previewPlaceholder}>
-                {running && <ActivityIndicator color="#51E5BB" />}
+                {running && <ActivityIndicator color={colors.primary} />}
                 <Text style={styles.muted}>{running ? 'Starting tracking…' : 'Camera off'}</Text>
               </View>
             )}
@@ -417,34 +418,34 @@ export default function PushUpPractice({ onBack, onComplete, onReview, storageKe
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#101616' },
+  safeArea: { flex: 1, backgroundColor: colors.background },
   screen: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 20, paddingTop: 12, gap: 10 },
   landscapeScreen: { maxWidth: 1050, padding: 12, gap: 5 },
-  brand: { color: '#51E5BB', fontSize: 13, fontWeight: '800', letterSpacing: 2 },
-  title: { color: '#F0F6F4', fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -1 },
+  brand: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 2 },
+  title: { color: colors.light, fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -1 },
   landscapeTitle: { fontSize: 25, lineHeight: 30 },
-  flip: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 8, borderColor: '#334541', borderWidth: 1, borderRadius: 10 },
-  copy: { color: '#B7C5C1', fontSize: 15, lineHeight: 21 },
+  flip: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 8, borderColor: colors.border, borderWidth: 1, borderRadius: 10 },
+  copy: { color: colors.muted, fontSize: 15, lineHeight: 21 },
   practiceLayout: { gap: 10, marginTop: 6 },
   landscapeLayout: { flexDirection: 'row', alignItems: 'flex-start' },
-  preview: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: 18, borderWidth: 1, borderColor: '#334541', backgroundColor: '#080D0C' },
+  preview: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background },
   landscapePreview: { flex: 1 },
   previewPlaceholder: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  card: { padding: 16, gap: 12, borderWidth: 1, borderColor: '#334541', borderRadius: 18, backgroundColor: '#1B2523' },
+  card: { padding: 16, gap: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 18, backgroundColor: colors.surface },
   landscapeCard: { width: '32%', minWidth: 200, maxWidth: 300, padding: 12, gap: 8 },
   headingRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
-  label: { color: '#F0F6F4', fontSize: 15, lineHeight: 21, fontWeight: '600' },
-  count: { color: '#F0F6F4', fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  total: { color: '#B7C5C1', fontSize: 19, fontWeight: '600' },
-  progressTrack: { height: 6, overflow: 'hidden', borderRadius: 3, backgroundColor: '#344541' },
-  progressFill: { height: 6, backgroundColor: '#51E5BB' },
+  label: { color: colors.light, fontSize: 15, fontWeight: '600', lineHeight: 21 },
+  count: { color: colors.light, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  total: { color: colors.muted, fontSize: 19, fontWeight: '600' },
+  progressTrack: { height: 6, overflow: 'hidden', borderRadius: 3, backgroundColor: colors.border },
+  progressFill: { height: 6, backgroundColor: colors.primary },
   feedback: { minHeight: 55, gap: 5 },
-  muted: { color: '#B7C5C1', fontSize: 14, lineHeight: 19 },
-  success: { color: '#51E5BB', fontSize: 18, fontWeight: '700' },
-  error: { color: '#FFBEB2', fontSize: 14, lineHeight: 19 },
-  button: { alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: 12, borderRadius: 12, backgroundColor: '#51E5BB' },
+  muted: { color: colors.muted, fontSize: 14, lineHeight: 19 },
+  success: { color: colors.primary, fontSize: 18, fontWeight: '700' },
+  error: { color: colors.error, fontSize: 14, lineHeight: 19 },
+  button: { alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: 12, borderRadius: 12, backgroundColor: colors.action },
   pressed: { opacity: 0.67 },
   review: { alignItems: 'center', padding: 7 },
-  buttonText: { color: '#10231C', fontSize: 16, fontWeight: '800' },
-  note: { color: '#B7C5C1', fontSize: 12, lineHeight: 17 },
+  buttonText: { color: colors.onAction, fontSize: 16, fontWeight: '800' },
+  note: { color: colors.muted, fontSize: 12, lineHeight: 17 },
 });

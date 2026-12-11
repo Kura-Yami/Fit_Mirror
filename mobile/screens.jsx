@@ -1,25 +1,44 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
 import { File } from 'expo-file-system';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Button, Card, Chip, Icon, Loader, Notice, Screen, WorkoutRow, colors, styles } from './ui';
-import { DAYS, DEMO_WORKOUT, EXERCISES, REWARD_ITEMS, localDate, walletBalance } from './flow.mjs';
+import { BUILT_IN_WORKOUTS, DEMO_WORKOUT, EXERCISES, TEST_WORKOUTS, REWARD_ITEMS, walletBalance } from './flow.mjs';
+import TrainingStatus from './TrainingStatus';
 import { publishWorkout, requireData, supabase } from './data';
 
 const FILTERS = ['All', 'Strength', 'Cardio', 'Mobility', 'HIIT', 'Yoga', 'Calisthenics', 'Coaching'];
 
-function Video({ uri }) {
-  const player = useVideoPlayer(uri);
+function Video({ uri, autoPlay = false }) {
+  const player = useVideoPlayer(uri, player => {
+    if (autoPlay) player.play();
+  });
   return <VideoView player={player} style={layout.video} contentFit="contain" nativeControls />;
+}
+
+function PushUpPreview() {
+  const [playing, setPlaying] = useState(false);
+  return <Card style={layout.previewCard}>
+    {playing ? <Video uri={require('./assets/push-up-preview.mp4')} autoPlay /> : (
+      <Pressable accessibilityRole="button" accessibilityLabel="Play push-up demonstration" onPress={() => setPlaying(true)} style={layout.previewPoster}>
+        <Image source={require('./assets/push-up-preview.jpg')} resizeMode="contain" style={layout.posterImage} />
+        <View style={layout.previewPlay}><Icon name="play" size={26} color={colors.onAction} /></View>
+      </Pressable>
+    )}
+    <View style={styles.row}>
+      <Text style={styles.heading}>Watch the demo</Text>
+      <Text style={styles.eyebrow}>0:10</Text>
+    </View>
+  </Card>;
 }
 
 export function Feed({ workouts, open, loading, error, demo }) {
   const [filter, setFilter] = useState('All');
   const [order, setOrder] = useState(() => Math.random());
   const shuffled = useMemo(() => {
-    const items = [DEMO_WORKOUT, ...workouts];
+    const items = [...BUILT_IN_WORKOUTS, ...workouts.filter(workout => !BUILT_IN_WORKOUTS.some(item => item.id === workout.id))];
     let seed = Math.floor(order * 2147483646) + 1;
     for (let index = items.length - 1; index > 0; index--) {
       seed = seed * 16807 % 2147483647;
@@ -32,7 +51,7 @@ export function Feed({ workouts, open, loading, error, demo }) {
   return (
     <Screen title="Exercise" intro={demo ? 'Preview posts stay on this phone.' : undefined}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {['All', ...EXERCISES].map(item => <Chip key={item} label={item} active={filter === item} onPress={() => setFilter(item)} />)}
+        {['All', ...EXERCISES, ...TEST_WORKOUTS.map(workout => workout.exercise_label)].map(item => <Chip key={item} label={item} active={filter === item} onPress={() => setFilter(item)} />)}
       </ScrollView>
       {filter === 'All' && items.length > 1 && <Button label="Shuffle feed" icon="shuffle-outline" kind="quiet" onPress={() => setOrder(Math.random())} />}
       {loading && <Loader />}
@@ -44,14 +63,15 @@ export function Feed({ workouts, open, loading, error, demo }) {
 }
 
 export function Workout({ workout, state, demo, back, save, like, schedule, download, start, preview, log, tip }) {
-  const [planning, setPlanning] = useState(false);
-  const [weekday, setWeekday] = useState(new Date().getDay());
+  const [more, setMore] = useState(false);
+  const [showTips, setShowTips] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const saved = Boolean(state.saved[workout.id]);
   const liked = state.liked.includes(workout.id);
   const downloaded = state.downloads[workout.id];
   const uri = downloaded?.uri && new File(downloaded.uri).exists ? downloaded.uri : workout.video_url;
+  const showPushUpPreview = workout.id === DEMO_WORKOUT.id;
 
   async function run(action, message) {
     setBusy(true);
@@ -61,124 +81,94 @@ export function Workout({ workout, state, demo, back, save, like, schedule, down
     finally { setBusy(false); }
   }
 
-  function addToPlan() {
-    schedule(weekday, workout);
-    setPlanning(false);
-    setNotice({ message: `Added to ${DAYS[weekday]}.` });
-    if (workout.video_url && !downloaded) {
-      Alert.alert('Download for offline viewing?', 'Keep a copy in Fit Mirror on this phone.', [
-        { text: 'Skip', style: 'cancel' }, { text: 'Download', onPress: () => run(() => download(workout), 'Saved in Downloads.') },
-      ]);
-    }
+  function fromMenu(action) {
+    setMore(false);
+    action();
   }
 
   return (
-    <Screen title={workout.title} intro={`${workout.creator_name || 'Fit Mirror'} · ${workout.difficulty || 'Workout'}`} onBack={back}>
-      {uri ? <Video key={uri} uri={uri} /> : <Card><Icon name="body-outline" size={34} /><Text style={styles.copy}>{workout.tracker ? 'Open the tracker when your full body fits in the camera frame.' : 'This post has no video.'}</Text></Card>}
-      {!!workout.description && <Text style={styles.copy}>{workout.description}</Text>}
-      {workout.tracker ? <Button label="Start camera practice" icon="camera-outline" onPress={start} />
+    <Screen title={workout.title} intro={showPushUpPreview ? 'Strength · Beginner · 3 sets × 10 reps' : `${workout.creator_name || 'Fit Mirror'} · ${workout.difficulty || 'Workout'}`}
+      onBack={back} headerAction={<Pressable accessibilityRole="button" accessibilityLabel="More workout actions" style={layout.menuTrigger} onPress={() => setMore(true)}>
+        <Icon name="ellipsis-horizontal" />
+      </Pressable>}>
+      {!!uri && <Video key={uri} uri={uri} />}
+      {!showPushUpPreview && !!workout.description && <Text style={styles.copy}>{workout.description}</Text>}
+      {workout.instructions?.map((instruction, index) => <Text key={instruction} style={styles.copy}>{index + 1}. {instruction}</Text>)}
+      {showPushUpPreview && <PushUpPreview />}
+      {workout.test_only ? <Button label={`Start ${workout.duration_seconds}s test`} icon="timer-outline" onPress={start} />
+        : workout.tracker ? <Button label="Start camera practice" icon="camera-outline" onPress={start} />
         : <Button label="Log workout" icon="checkmark" onPress={log} />}
-      {demo && workout.tracker && <Button label="Preview a completed workout" icon="flask-outline" kind="secondary" onPress={preview} />}
       <View style={layout.actions}>
-        <Button label={saved ? 'Saved' : 'Save workout'} icon={saved ? 'bookmark' : 'bookmark-outline'} kind="secondary" disabled={busy}
+        <View style={layout.scheduleAction}><Button label="Add to plan" icon="calendar-outline" kind="secondary" onPress={schedule} /></View>
+        <Button label={saved ? 'Saved' : 'Save'} icon={saved ? 'bookmark' : 'bookmark-outline'} kind="secondary" disabled={busy}
           onPress={() => run(() => save(workout), saved ? 'Removed from Saved.' : 'Added to Saved.')} />
-        <Button label={liked ? 'Liked' : 'Like'} icon={liked ? 'heart' : 'heart-outline'} kind="secondary" disabled={busy}
-          onPress={() => run(() => like(workout), liked ? 'Like removed.' : 'Workout liked.')} />
       </View>
-      {planning ? (
-        <Card>
-          <Text style={styles.heading}>Choose a day</Text>
-          <View style={styles.chips}>{DAYS.map((day, index) => <Chip key={day} label={day} active={weekday === index} onPress={() => setWeekday(index)} />)}</View>
-          <Button label="Add to plan" icon="add" onPress={addToPlan} />
-        </Card>
-      ) : <Button label="Schedule workout" icon="calendar-outline" kind="secondary" onPress={() => setPlanning(true)} />}
-      {!!workout.video_url && !downloaded && <Button label="Watch offline" icon="download-outline" kind="secondary" disabled={busy}
-        onPress={() => run(() => download(workout), 'Saved in Downloads.')} />}
-      {demo && workout.creator_name !== 'You' && <Button label="Tip 5 test FIT" icon="heart-circle-outline" kind="quiet" disabled={busy}
-        onPress={() => run(() => tip(workout), `Sent 5 test FIT to ${workout.creator_name}.`)} />}
+      {showPushUpPreview && <View style={layout.tips}>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: showTips }} onPress={() => setShowTips(value => !value)} style={[styles.row, layout.tipToggle]}>
+          <Text style={styles.heading}>Form tips</Text><Icon name={showTips ? 'chevron-up' : 'chevron-down'} />
+        </Pressable>
+        {showTips && <View style={styles.section}>
+          <Text style={styles.copy}>Start with your hands under your shoulders. Keep your body straight as you lower your chest and press back up.</Text>
+          <Text style={styles.copy}>For camera feedback, set your phone low and side-on.</Text>
+        </View>}
+      </View>}
       {busy && <Loader />}
       {notice && <Notice error={notice.error}>{notice.message}</Notice>}
-    </Screen>
-  );
-}
-
-export function Plan({ state, open, remove, browse, schedule }) {
-  const now = new Date();
-  const today = now.getDay();
-  const [selected, setSelected] = useState(today);
-  const [picking, setPicking] = useState(false);
-  const [chosen, setChosen] = useState([]);
-  const [weekdays, setWeekdays] = useState([]);
-  const selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - today + selected);
-  const day = localDate(selectedDate);
-  const items = state.schedule[selected] || [];
-  const completed = new Set(state.attempts.filter(attempt => attempt.day === day).map(attempt => attempt.workoutId));
-  return (
-    <Screen title="Your plan" intro="Schedule workouts by weekday and check off each session as you complete it.">
-      <View style={styles.chips}>{DAYS.map((item, index) => <Chip key={item} label={item} active={index === selected} onPress={() => setSelected(index)} />)}</View>
-      <Button label={picking ? 'Cancel scheduling' : 'Schedule from saved'} icon="bookmark-outline" kind="secondary" onPress={() => {
-        setChosen([]); setWeekdays([selected]); setPicking(!picking);
-      }} />
-      {picking && <Card>
-        <Text style={styles.heading}>Choose saved workouts</Text>
-        {Object.values(state.saved).map(workout => <Chip key={workout.id} label={workout.title} active={chosen.includes(workout.id)}
-          onPress={() => setChosen(items => items.includes(workout.id) ? items.filter(id => id !== workout.id) : [...items, workout.id])} />)}
-        {!Object.keys(state.saved).length && <Text style={styles.copy}>Save a workout from Exercise first.</Text>}
-        <Text style={styles.heading}>Repeat on</Text>
-        <View style={styles.chips}>{DAYS.map((day, index) => <Chip key={day} label={day} active={weekdays.includes(index)}
-          onPress={() => setWeekdays(days => days.includes(index) ? days.filter(value => value !== index) : [...days, index])} />)}</View>
-        {!!chosen.length && !!weekdays.length && <Text style={styles.copy}>{weekdays.map(index => DAYS[index]).join(', ')} · {chosen.map(id => state.saved[id]?.title).filter(Boolean).join(', ')}</Text>}
-        <Button label="Add to plan" disabled={!chosen.length || !weekdays.length} onPress={() => {
-          schedule(weekdays, chosen);
-          setPicking(false);
-        }} />
-      </Card>}
-      <Text style={styles.heading}>{selected === today ? 'Today' : DAYS[selected]} · {selectedDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</Text>
-      {items.length ? items.map(workout => (
-        <View key={workout.id} style={styles.section}>
-          <WorkoutRow workout={workout} checked={completed.has(workout.id)} onPress={() => open(workout)} />
-          <Button label="Remove from this day" kind="quiet" onPress={() => remove(selected, workout.id)} />
+      <Modal visible={more} transparent animationType="fade" onRequestClose={() => setMore(false)}>
+        <View style={layout.menuBackdrop}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Dismiss more actions" style={StyleSheet.absoluteFill} onPress={() => setMore(false)} />
+          <Card style={layout.menu}>
+            <Text style={styles.heading}>More actions</Text>
+            <Button label={liked ? 'Unlike workout' : 'Like workout'} icon={liked ? 'heart' : 'heart-outline'} kind="secondary" disabled={busy}
+              onPress={() => fromMenu(() => run(() => like(workout), liked ? 'Like removed.' : 'Workout liked.'))} />
+            {!!workout.video_url && !downloaded && <Button label="Watch offline" icon="download-outline" kind="secondary" disabled={busy}
+              onPress={() => fromMenu(() => run(() => download(workout), 'Saved in Downloads.'))} />}
+            {(workout.test_only || (workout.demo && workout.tracker)) && <Button label={workout.test_only ? 'Simulate completion now' : 'Preview a completed workout'}
+              icon="flask-outline" kind="secondary" onPress={() => fromMenu(preview)} />}
+            {demo && !workout.test_only && workout.creator_name !== 'You' && <Button label="Tip 5 test FIT" icon="heart-circle-outline" kind="secondary" disabled={busy}
+              onPress={() => fromMenu(() => run(() => tip(workout), `Sent 5 test FIT to ${workout.creator_name}.`))} />}
+            <Button label="Close" kind="quiet" onPress={() => setMore(false)} />
+          </Card>
         </View>
-      )) : <Card><Text style={styles.copy}>No workouts scheduled for this day.</Text><Button label="Browse workouts" kind="secondary" onPress={browse} /></Card>}
+      </Modal>
     </Screen>
   );
 }
 
-export function Result({ attempt, back, showPlan, showWallet }) {
+export function Result({ attempt, back, showPlan, showWallet, showProgress }) {
   return (
     <Screen title={attempt.mode === 'preview' ? 'Preview complete' : 'Workout complete'} intro={attempt.title} onBack={back}>
       <Card style={layout.hero}>
-        <Icon name="checkmark-circle" size={42} />
-        <Text style={layout.heroTitle}>{attempt.mode === 'manual' ? 'Session logged' : `${attempt.sets || 1} ${attempt.sets > 1 ? 'sets' : 'set'} of 10 reps`}</Text>
-        <Text style={styles.copy}>{attempt.mode === 'preview' ? 'This was a simulated set. Your plan and test balance reflect the preview.'
+        <View style={layout.completionHalo}><Icon name="checkmark" size={42} color={colors.light} /></View>
+        <Text style={layout.heroTitle}>{attempt.testOnly ? `${attempt.durationSeconds}s test recorded` : attempt.mode === 'manual' ? 'Session logged' : `${attempt.sets || 1} ${attempt.sets > 1 ? 'sets' : 'set'} of 10 reps`}</Text>
+        <Text style={styles.copy}>{attempt.testOnly ? 'Test data only. This result does not change your training level or FIT balance.' : attempt.mode === 'preview' ? 'This was a simulated set. Your plan and test balance reflect the preview.'
           : attempt.mode === 'manual' ? 'This was logged manually.' : 'Your camera practice was recorded for today.'}</Text>
+        {!!attempt.trainingStat && <Text style={styles.heading}>{attempt.trainingStat[0].toUpperCase() + attempt.trainingStat.slice(1)} +{attempt.trainingPoints || 0}{attempt.mode === 'preview' ? ' test points' : ' training points'}</Text>}
+        {!!attempt.trainingStat && !attempt.trainingPoints && <Text style={styles.copy}>{attempt.mode === 'manual' ? 'Manual logs do not award training points.' : 'Points for this workout were already recorded today. You can keep practicing.'}</Text>}
         {!!attempt.reward && <Text style={layout.eyebrow}>+{attempt.reward} TEST FIT</Text>}
       </Card>
       <Button label="See your plan" icon="calendar-outline" onPress={showPlan} />
-      <Button label="View wallet" icon="wallet-outline" kind="secondary" onPress={showWallet} />
+      <Button label={attempt.mode === 'preview' ? 'View test progress' : 'View training progress'} icon="trending-up-outline" kind="secondary" onPress={showProgress} />
+      {!attempt.testOnly && <Button label="View wallet" icon="wallet-outline" kind="quiet" onPress={showWallet} />}
     </Screen>
   );
 }
 
-export function Profile({ user, state, go }) {
+export function Profile({ user, state, go, initialSimulated = false }) {
+  const [simulated, setSimulated] = useState(initialSimulated);
   const name = user?.user_metadata?.username || user?.email || 'Preview profile';
   const sessions = state.attempts.filter(attempt => attempt.mode !== 'preview');
-  const tracked = sessions.filter(attempt => attempt.mode === 'camera');
   const days = new Set(sessions.map(attempt => attempt.day));
-  const exercises = new Set(tracked.map(attempt => attempt.exercise).filter(Boolean));
   return (
-    <Screen title="Profile">
+    <Screen title="Your progress">
       <Card><Text style={layout.eyebrow}>{user ? 'FIT MIRROR ACCOUNT' : 'PREVIEW MODE'}</Text><Text style={layout.heroTitle}>{name}</Text>
         <Text style={styles.copy}>{sessions.length} completed sessions · {Object.keys(state.saved).length} saved workouts</Text></Card>
-      <Card><Text style={layout.eyebrow}>TRAINING STATUS</Text>
-        <Text style={styles.heading}>Level {1 + Math.floor(tracked.length / 5)}</Text>
-        <Text style={styles.copy}>One level per five camera-tracked workouts</Text>
-        <Text style={styles.copy}>Strength · {tracked.filter(attempt => attempt.category === 'strength').length} tracked strength sessions</Text>
-        <Text style={styles.copy}>Consistency · {days.size} active days</Text>
-        <Text style={styles.copy}>Variety · {exercises.size} tracked exercises</Text>
-        <Text style={styles.copy}>Form · {tracked.reduce((total, attempt) => total + (attempt.sets || 1) * 10, 0)} accepted reps</Text>
-        <Text style={styles.copy}>Endurance and Vitality need timed and cardio tracking.</Text>
-      </Card>
+      <View style={styles.chips}>
+        <Chip label="Training" active={!simulated} onPress={() => setSimulated(false)} />
+        <Chip label="Test progression" active={simulated} onPress={() => setSimulated(true)} />
+      </View>
+      <TrainingStatus attempts={state.attempts} simulated={simulated} />
+      <Text style={styles.copy}>Consistency · {days.size} active days</Text>
       {[
         ['saved', 'Saved workouts', 'bookmark-outline'], ['history', 'Workout history', 'pulse-outline'], ['achievements', 'Achievements', 'medal-outline'],
         ['downloads', 'Downloads', 'download-outline'], ['wallet', 'FIT wallet', 'wallet-outline'],
@@ -326,12 +316,23 @@ export function Account({ user, back }) {
 }
 
 const layout = StyleSheet.create({
-  hero: { backgroundColor: '#203930', borderColor: '#385c4c', gap: 15 },
+  previewCard: { borderColor: '#7637A2' },
+  previewPoster: { width: '100%', aspectRatio: 16 / 9, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  posterImage: { width: '100%', height: '100%', position: 'absolute' },
+  previewPlay: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.action, borderColor: colors.primary, borderWidth: 1 },
+  completionHalo: { width: 82, height: 82, borderRadius: 41, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: '#381052', alignSelf: 'center', shadowColor: colors.primary, shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 0 }, marginVertical: 10 },
+  hero: { backgroundColor: '#260F3D', borderColor: '#8133B8', gap: 15 },
   heroText: { flex: 1, gap: 5 },
   heroTitle: { color: colors.light, fontSize: 25, fontWeight: '800', letterSpacing: -0.4 },
   eyebrow: { color: colors.primary, fontSize: 12, fontWeight: '800', letterSpacing: 1.1 },
   logo: { width: 62, height: 62, borderRadius: 14 },
   video: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#080D0C', borderRadius: 16 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  scheduleAction: { flex: 1 },
+  menuTrigger: { width: 46, height: 46, borderRadius: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  tips: { borderTopWidth: 1, borderColor: colors.border },
+  tipToggle: { minHeight: 48 },
+  menuBackdrop: { flex: 1, justifyContent: 'flex-end', padding: 18, paddingBottom: 34, backgroundColor: '#09060DBC' },
+  menu: { maxWidth: 500, width: '100%', alignSelf: 'center' },
   textArea: { minHeight: 95, textAlignVertical: 'top' },
 });
